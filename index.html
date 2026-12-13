@@ -650,6 +650,17 @@
             <button type="submit" class="px-5 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-sm font-bold shadow cursor-pointer">Add to QBank</button>
           </div>
         </form>
+        <div id="bulk-json-importer" class="mt-4 p-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Bulk JSON Question Import</h4>
+  <textarea id="bulk-json-input" rows="6" class="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-mono text-slate-800 dark:text-slate-100" placeholder='[{"course":"OMM","lecture":"Upper Extremity & TOS","question":"...","options":["A","B","C","D"],"answer":2,"explanation":"..."}]'></textarea>
+  <div class="flex items-center gap-3">
+    <button type="button" id="bulk-json-btn" class="px-3.5 py-2 rounded-lg bg-azTeal-700 hover:bg-azTeal-600 text-white text-xs font-bold transition cursor-pointer">
+      Import JSON Questions
+    </button>
+    <span id="bulk-json-status" class="text-xs text-slate-600 dark:text-slate-300"></span>
+  </div>
+</div>
+
 
         <!-- FORM C: ADD COURSE / BLOCK -->
         <form id="formAddCourse" onsubmit="handleCreateCourse(event)" class="hidden space-y-4">
@@ -2263,5 +2274,85 @@
       renderCurriculumView();
     });
   </script>
+<script>
+  (function () {
+    const btn = document.getElementById('bulk-json-btn');
+    const input = document.getElementById('bulk-json-input');
+    const status = document.getElementById('bulk-json-status');
+    if (!btn || !input || !status) return;
+
+    btn.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      try {
+        const rawText = input.value.trim();
+        if (!rawText) {
+          status.textContent = 'Paste a JSON array of questions first.';
+          return;
+        }
+
+        const parsed = JSON.parse(rawText);
+        const items = Array.isArray(parsed)
+          ? parsed
+          : (parsed && Array.isArray(parsed.questions) ? parsed.questions : null);
+
+        if (!items || items.length === 0) {
+          status.textContent = 'Expected a non-empty JSON array of question objects.';
+          return;
+        }
+
+        const keys = Object.keys(localStorage);
+        const targetKey =
+          keys.find(k => /question|quiz|study|azcom|hub|state|db|store/i.test(k)) ||
+          keys[0];
+
+        if (!targetKey) {
+          status.textContent = 'No study data key found in localStorage yet. Add one item or open a course first.';
+          return;
+        }
+
+        const existingRaw = localStorage.getItem(targetKey);
+        const existingData = existingRaw ? JSON.parse(existingRaw) : { questions: [] };
+
+        const normalized = items.map((q, i) => {
+          const idx = typeof q.answer === 'number'
+            ? q.answer
+            : (typeof q.correctOptionIdx === 'number' ? q.correctOptionIdx : 0);
+          return {
+            id: q.id || ('bulk_q_' + Date.now() + '_' + i),
+            course: q.course || q.courseName || 'OMM',
+            lecture: q.lecture || q.lectureTitle || q.topic || '',
+            question: q.question || q.stem || '',
+            stem: q.stem || q.question || '',
+            options: Array.isArray(q.options) ? q.options : [],
+            answer: idx,
+            correctOptionIdx: idx,
+            explanation: q.explanation || ''
+          };
+        });
+
+        if (Array.isArray(existingData)) {
+          localStorage.setItem(targetKey, JSON.stringify([...existingData, ...normalized]));
+        } else if (existingData && typeof existingData === 'object') {
+          if (Array.isArray(existingData.questions)) {
+            existingData.questions = [...existingData.questions, ...normalized];
+          } else if (existingData.state && Array.isArray(existingData.state.questions)) {
+            existingData.state.questions = [...existingData.state.questions, ...normalized];
+          } else {
+            existingData.questions = normalized;
+          }
+          localStorage.setItem(targetKey, JSON.stringify(existingData));
+        }
+
+        status.textContent = `Imported ${normalized.length} question(s). Reloading...`;
+        setTimeout(() => location.reload(), 500);
+      } catch (err) {
+        status.textContent = 'Invalid JSON: ' + err.message;
+      }
+    });
+  })();
+</script>
+
 </body>
 </html>
