@@ -2269,41 +2269,77 @@
       updateTopStats();
       renderCurriculumView();
     });
-  </script>
-  <script>
+<script>
   (function () {
     const btn = document.getElementById('bulk-json-btn');
     const input = document.getElementById('bulk-json-input');
     const status = document.getElementById('bulk-json-status');
     if (!btn || !input || !status) return;
 
-    btn.addEventListener('click', function () {
+    btn.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+
       try {
         const parsed = JSON.parse(input.value.trim());
-        const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : null);
+        const items = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed.questions) ? parsed.questions : null);
+
         if (!items || items.length === 0) {
-          status.textContent = 'Paste a JSON array of question objects (or an object with a "questions" array).';
+          status.textContent = 'Paste a JSON array of question objects.';
           return;
         }
 
-        const key = Object.keys(localStorage).find(k => k.toLowerCase().includes('azcom') || k.toLowerCase().includes('study')) || 'azcomStudyHubData';
-        const raw = localStorage.getItem(key);
-        let data = raw ? JSON.parse(raw) : { questions: [] };
-        if (Array.isArray(data)) {
-          data = [...data, ...items];
-        } else {
-          data.questions = Array.isArray(data.questions) ? [...data.questions, ...items] : items;
+        // Find the localStorage key that actually holds app/study data
+        const keys = Object.keys(localStorage);
+        const targetKey =
+          keys.find(k => /question|quiz|study|azcom|hub|state|db|store/i.test(k)) ||
+          keys[0];
+
+        if (!targetKey) {
+          status.textContent = 'Could not find an existing localStorage key to save into.';
+          return;
         }
 
-        localStorage.setItem(key, JSON.stringify(data));
-        status.textContent = `Imported ${items.length} question(s). Reloading...`;
+        const raw = localStorage.getItem(targetKey);
+        const data = JSON.parse(raw);
+
+        // Normalize fields so they match common question shapes
+        const normalized = items.map((q, idx) => ({
+          id: q.id || ('q_' + Date.now() + '_' + idx),
+          course: q.course || q.courseName || 'OMM',
+          lecture: q.lecture || q.lectureTitle || q.topic || '',
+          question: q.question || q.stem || '',
+          stem: q.stem || q.question || '',
+          options: Array.isArray(q.options) ? q.options : [],
+          answer: typeof q.answer === 'number' ? q.answer : (typeof q.correctOptionIdx === 'number' ? q.correctOptionIdx : 0),
+          correctOptionIdx: typeof q.correctOptionIdx === 'number' ? q.correctOptionIdx : (typeof q.answer === 'number' ? q.answer : 0),
+          explanation: q.explanation || ''
+        }));
+
+        if (Array.isArray(data)) {
+          localStorage.setItem(targetKey, JSON.stringify([...data, ...normalized]));
+        } else if (data && typeof data === 'object') {
+          if (Array.isArray(data.questions)) {
+            data.questions = [...data.questions, ...normalized];
+          } else if (data.state && Array.isArray(data.state.questions)) {
+            data.state.questions = [...data.state.questions, ...normalized];
+          } else {
+            data.questions = normalized;
+          }
+          localStorage.setItem(targetKey, JSON.stringify(data));
+        }
+
+        status.textContent = `Saved ${normalized.length} question(s) to "${targetKey}". Reloading...`;
         setTimeout(() => location.reload(), 600);
       } catch (err) {
-        status.textContent = 'Invalid JSON: ' + err.message;
+        status.textContent = 'Error: ' + err.message;
       }
     });
   })();
 </script>
+
 
 </body>
 </html>
