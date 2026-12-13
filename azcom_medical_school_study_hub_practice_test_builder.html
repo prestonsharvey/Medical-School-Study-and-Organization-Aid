@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZCOM Study Hub — Osteopathic Medical Curriculum &amp; QBank</title>
+
+  <!--
+    ==========================================================================
+    AZCOM MEDICAL SCHOOL STUDY HUB (SINGLE-FILE GITHUB PAGES APP)
+    - Zero build steps required: upload this file as `index.html` to GitHub Pages.
+    - Privacy-First PDF Storage: Local lecture PDFs are saved in your browser's
+      IndexedDB on your MacBook/iPad so copyrighted school slides never have to
+      be uploaded to a public GitHub repository.
+    - Full In-App Authoring: Add Courses/Blocks, Lectures, Notes, and Board-Style
+      Practice Questions directly inside the website.
+    - Optional GitHub API Sync: Push/pull `azcom-study-data.json` straight to
+      your GitHub repo from the Sync & Backup modal without leaving the site.
+    ==========================================================================
+  -->
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            azTeal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              950: '#042f2e',
+            },
+            azSand: {
+              50: '#fdfbf7',
+              100: '#f7f1e3',
+              200: '#ede0c4',
+              600: '#b4833e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Board-style option strike-through */
+    .option-struck {
+      text-decoration: line-through;
+      opacity: 0.52;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+  </style>
+</head>
+<body class="bg-azSand-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION HEADER                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-azTeal-900 dark:bg-slate-900 text-white border-b border-azTeal-700/70 dark:border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-azSand-200/15 border border-azSand-200/40 flex items-center justify-center shrink-0">
+          <!-- Caduceus / Medical Cross Icon -->
+          <svg class="w-6 h-6 text-azSand-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m-8-8h16" />
+            <rect x="3" y="3" width="18" height="18" rx="4" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider rounded-md bg-azSand-200 text-azTeal-950">AZCOM</span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">AZCOM Study Hub</h1>
+          </div>
+          <p class="text-xs text-teal-100/85 dark:text-slate-400">Pre-Clinical &amp; Osteopathic Medical Curriculum Tracker</p>
+        </div>
+      </div>
+
+      <!-- Primary Workspace Tabs & Global Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="inline-flex rounded-xl bg-azTeal-950/60 dark:bg-slate-800 p-1 border border-white/10">
+          <button id="nav-curriculum" onclick="switchView('curriculum')" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-azTeal-950 shadow cursor-pointer">
+            Curriculum &amp; Slides
+          </button>
+          <button id="nav-qbank" onclick="switchView('qbank')" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-teal-100 hover:text-white cursor-pointer">
+            Practice Test Builder
+          </button>
+          <button id="nav-analytics" onclick="switchView('analytics')" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-teal-100 hover:text-white cursor-pointer">
+            Block Analytics
+          </button>
+        </nav>
+
+        <!-- + Add Content Button -->
+        <button onclick="openAddModal('lecture')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Add Content
+        </button>
+
+        <!-- Sync & Backup Modal Button -->
+        <button onclick="openSyncModal()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Backup, Bulk AI Import, or GitHub Sync">
+          <svg class="w-4 h-4 text-azSand-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Sync &amp; Import</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" id="darkModeBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition cursor-pointer" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+          <span id="darkModeIcon" class="text-sm">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- QUICK CURRICULUM & QBANK STATS BAR                                    -->
+  <!-- ===================================================================== -->
+  <section class="bg-white dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-azSand-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+        <div class="w-9 h-9 rounded-lg bg-azTeal-100 dark:bg-azTeal-900/60 text-azTeal-700 dark:text-teal-300 flex items-center justify-center font-bold text-sm">📚</div>
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Courses / Blocks</div>
+          <div id="statCourses" class="text-lg font-extrabold text-slate-900 dark:text-white">0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-azSand-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+        <div class="w-9 h-9 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-sm">🎞️</div>
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Lectures &amp; Slides</div>
+          <div id="statLectures" class="text-lg font-extrabold text-slate-900 dark:text-white">0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-azSand-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+        <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-sm">🩺</div>
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">QBank Questions</div>
+          <div id="statQuestions" class="text-lg font-extrabold text-slate-900 dark:text-white">0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-azSand-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+        <div class="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-sm">🎯</div>
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Accuracy</div>
+          <div id="statAccuracy" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: CURRICULUM, SLIDESHOWS & HIGH-YIELD NOTES                   -->
+    <!-- =================================================================== -->
+    <div id="view-curriculum" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Sidebar: AZCOM Courses & Systems -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">AZCOM Curriculum</h2>
+          <button onclick="openAddModal('course')" class="text-xs font-bold text-azTeal-700 dark:text-teal-400 hover:underline cursor-pointer">
+            + New Course
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="mb-3">
+          <input
+            type="text"
+            id="curriculumSearch"
+            oninput="renderCurriculumView()"
+            placeholder="Search lectures, OMM, drugs..."
+            class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-azTeal-600"
+          />
+        </div>
+
+        <!-- Course Filter List -->
+        <div id="courseSidebarList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+
+      <!-- Main Column: Lecture Cards & Slideshow Decks -->
+      <section class="lg:col-span-8 xl:col-span-9 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="activeCourseHeading" class="text-xl font-extrabold text-slate-900 dark:text-white">All AZCOM Courses</h2>
+              <span id="activeCourseTermBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-azTeal-100 dark:bg-azTeal-900/60 text-azTeal-800 dark:text-teal-200">OMS-I / OMS-II</span>
+            </div>
+            <p id="activeCourseDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Click any lecture to view attached slideshows, edit high-yield notes, or launch a targeted quiz.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openAddModal('lecture')" class="px-3.5 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+              + Add Lecture / Slides
+            </button>
+            <button onclick="openAddModal('question')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer">
+              + Add Question
+            </button>
+          </div>
+        </div>
+
+        <!-- Lectures Grid -->
+        <div id="lectureCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: PRACTICE TEST BUILDER & BOARD-STYLE TEST RUNNER             -->
+    <!-- =================================================================== -->
+    <div id="view-qbank" class="hidden space-y-6">
+
+      <!-- Test Setup Panel (Hidden while actively taking a test) -->
+      <div id="testSetupPanel" class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">COMLEX / USMLE Style</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Custom Practice Test Builder</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Build a targeted block quiz from your AZCOM lectures, missed items, or full curriculum.</p>
+          </div>
+          <button onclick="openAddModal('question')" class="px-4 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
+            + Write New Question
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-6">
+          <!-- Filter by Course -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">1. Course / Organ Block</label>
+            <select id="qbankCourseSelect" onchange="populateQBankLectureFilter()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-azTeal-600">
+              <option value="all">All AZCOM Courses</option>
+            </select>
+          </div>
+
+          <!-- Filter by Specific Lecture -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">2. Specific Lecture / Topic</label>
+            <select id="qbankLectureSelect" onchange="updateAvailableQuestionCount()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-azTeal-600">
+              <option value="all">All Lectures in Selected Course</option>
+            </select>
+          </div>
+
+          <!-- Question Pool Filter -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">3. Question Pool</label>
+            <select id="qbankPoolSelect" onchange="updateAvailableQuestionCount()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-azTeal-600">
+              <option value="all">All Matching Questions</option>
+              <option value="missed">Missed or Flagged Only</option>
+              <option value="unanswered">Unanswered / New Only</option>
+            </select>
+          </div>
+
+          <!-- Question Count -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">4. Number of Questions</label>
+            <select id="qbankCountSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-azTeal-600">
+              <option value="5">5 Questions (Quick Warmup)</option>
+              <option value="10" selected>10 Questions (Mini-Block)</option>
+              <option value="20">20 Questions (Standard Block)</option>
+              <option value="40">40 Questions (Full COMLEX/USMLE Block)</option>
+              <option value="all">All Available Questions</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Test Mode Radio Cards -->
+        <div class="mt-6">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">5. Testing Mode</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-azTeal-600 bg-azTeal-50/60 dark:bg-azTeal-950/40 cursor-pointer" id="modeCardTutor">
+              <input type="radio" name="testMode" value="tutor" checked onchange="highlightModeCard()" class="mt-1 accent-azTeal-700" />
+              <div>
+                <div class="font-extrabold text-sm text-slate-900 dark:text-white">Tutor Mode (Recommended)</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Shows the correct answer and clinical rationale immediately after you submit each question.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 cursor-pointer" id="modeCardExam">
+              <input type="radio" name="testMode" value="exam" onchange="highlightModeCard()" class="mt-1 accent-azTeal-700" />
+              <div>
+                <div class="font-extrabold text-sm text-slate-900 dark:text-white">Timed Exam Mode</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Simulates board pacing (75 sec/question) and reveals all scores and explanations at the end.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Launch Footer -->
+        <div class="mt-7 pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+            Matching questions available: <span id="availablePoolCount" class="font-extrabold text-azTeal-700 dark:text-teal-400 text-base">0</span>
+          </div>
+          <button onclick="startPracticeTest()" class="px-6 py-3 rounded-2xl bg-azTeal-700 hover:bg-azTeal-600 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">
+            Start Practice Block &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Board-Style Test Runner (Hidden until test starts) -->
+      <div id="activeTestRunner" class="hidden max-w-5xl mx-auto space-y-4">
+        <!-- Top Exam Header Bar -->
+        <div class="bg-slate-900 text-white rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div class="flex items-center gap-3">
+            <span id="testModeBadge" class="px-2.5 py-1 rounded-lg bg-azTeal-600 text-xs font-extrabold uppercase">Tutor Mode</span>
+            <span id="testQuestionCounter" class="font-extrabold text-sm sm:text-base">Question 1 of 10</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div id="examTimerBox" class="hidden px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-sm font-bold text-amber-300">
+              ⏱️ <span id="examTimerText">12:30</span>
+            </div>
+
+            <button id="flagQuestionBtn" onclick="toggleCurrentQuestionFlag()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <span id="flagIcon">🚩</span>
+              <span id="flagLabel">Flag for Review</span>
+            </button>
+
+            <button onclick="endPracticeTest()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
+              End &amp; Score Block
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Number Navigator Strip -->
+        <div id="questionNumberStrip" class="flex flex-wrap gap-1.5 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <!-- Number pills populated dynamically -->
+        </div>
+
+        <!-- Main Clinical Vignette & Answer Choices Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span id="questionCourseTag" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Course</span>
+            <span>Tip: Click the strike icon (or right-click an option) to rule out distractors</span>
+          </div>
+
+          <!-- Clinical Stem -->
+          <div id="questionStemText" class="text-base sm:text-lg font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+            <!-- Stem populated dynamically -->
+          </div>
+
+          <!-- Answer Options A-E -->
+          <div id="questionOptionsList" class="space-y-3">
+            <!-- Options populated dynamically -->
+          </div>
+
+          <!-- Submit / Navigation Bar -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigateQuestion(-1)" id="prevQuestionBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-bold disabled:opacity-40 cursor-pointer">
+              &larr; Previous
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button onclick="submitCurrentAnswer()" id="submitAnswerBtn" class="px-5 py-2.5 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-sm font-extrabold shadow cursor-pointer">
+                Submit Answer
+              </button>
+              <button onclick="navigateQuestion(1)" id="nextQuestionBtn" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">
+                Next &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Explanation / High-Yield Rationale Box -->
+          <div id="questionExplanationBox" class="hidden rounded-2xl p-5 bg-azSand-50 dark:bg-slate-800/90 border-l-4 border-azTeal-600 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="explanationVerdict" class="text-sm font-extrabold uppercase tracking-wider">Explanation</span>
+              <span id="explanationLectureRef" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+            </div>
+            <p id="explanationBody" class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-Test Summary Report (Hidden until test completes) -->
+      <div id="testSummaryPanel" class="hidden max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">Block Complete</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Practice Block Score Report</h2>
+          </div>
+          <div class="text-left sm:text-right">
+            <div id="summaryScorePercent" class="text-3xl font-extrabold text-azTeal-700 dark:text-teal-400">80%</div>
+            <div id="summaryScoreFraction" class="text-xs font-bold text-slate-500 dark:text-slate-400">8 / 10 Correct</div>
+          </div>
+        </div>
+
+        <div id="summaryReviewList" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+          <!-- Item-by-item breakdown -->
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-end gap-3">
+          <button onclick="resetToTestBuilder()" class="px-5 py-2.5 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-sm font-bold shadow cursor-pointer">
+            Build Another Block
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: BLOCK PERFORMANCE ANALYTICS                                 -->
+    <!-- =================================================================== -->
+    <div id="view-analytics" class="hidden max-w-5xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">AZCOM Block Mastery &amp; Weakness Tracker</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Identify which systems need extra review before block exams or COMLEX Level 1.</p>
+        </div>
+        <button onclick="clearPerformanceHistory()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold cursor-pointer">
+          Reset QBank Stats
+        </button>
+      </div>
+
+      <div id="analyticsCourseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Per-course progress bars populated dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SPLIT-SCREEN LECTURE SLIDESHOW VIEWER & NOTES                -->
+  <!-- ===================================================================== -->
+  <div id="lectureViewerModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-6xl h-[92vh] flex flex-col border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <!-- Modal Top Bar -->
+      <div class="px-5 py-3.5 bg-azTeal-900 dark:bg-slate-800 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="viewerCourseBadge" class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-azSand-200 text-azTeal-950 shrink-0">Course</span>
+            <h3 id="viewerLectureTitle" class="text-base sm:text-lg font-extrabold truncate">Lecture Title</h3>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="launchQuizForViewedLecture()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            Quiz This Lecture
+          </button>
+          <button onclick="deleteViewedLecture()" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
+            Delete
+          </button>
+          <button onclick="closeLectureViewer()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center cursor-pointer">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Split-Screen Body: Left = Slideshow PDF/Link, Right = High-Yield Notes -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <!-- Left Pane: Slideshow Viewer -->
+        <div class="lg:col-span-7 bg-slate-100 dark:bg-slate-950 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-200/70 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="viewerSlideStatus" class="font-bold text-slate-700 dark:text-slate-300">No PDF attached yet</span>
+            <div class="flex items-center gap-2">
+              <label class="px-3 py-1 rounded-lg bg-azTeal-700 hover:bg-azTeal-600 text-white font-bold cursor-pointer">
+                Attach / Replace Local PDF
+                <input type="file" accept="application/pdf" class="hidden" onchange="attachPdfToViewedLecture(event)" />
+              </label>
+              <a id="viewerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold text-azTeal-700 dark:text-teal-300">
+                Open Link &nearr;
+              </a>
+            </div>
+          </div>
+
+          <div id="viewerSlideContainer" class="flex-1 flex items-center justify-center p-4 overflow-auto">
+            <!-- Embedded PDF iframe or friendly placeholder -->
+          </div>
+        </div>
+
+        <!-- Right Pane: Editable High-Yield Takeaways -->
+        <div class="lg:col-span-5 p-5 flex flex-col overflow-y-auto space-y-4">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Slideshow URL (Google Drive / Canvas / GitHub path)</label>
+            <input type="url" id="viewerSlideUrlInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+
+          <div class="flex-1 flex flex-col">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">High-Yield Lecture Notes &amp; Board Pearls</label>
+            <textarea id="viewerNotesTextarea" rows="10" placeholder="Type key mechanisms, OMM somatic dysfunction findings, drug side effects, or board pearls..." class="flex-1 w-full p-3.5 rounded-2xl text-sm leading-relaxed bg-azSand-50/70 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-azTeal-600"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-[11px] text-slate-400">Local PDFs stay private in your browser IndexedDB.</span>
+            <button onclick="saveViewedLectureEdits()" class="px-4 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
+              Save Lecture Updates
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: IN-APP CONTENT AUTHORING (COURSE / LECTURE / QUESTION)       -->
+  <!-- ===================================================================== -->
+  <div id="addContentModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-azTeal-900 dark:bg-slate-800 text-white flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Add Study Material to AZCOM Hub</h3>
+        <button onclick="closeAddModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Modal Sub-Tabs -->
+      <div class="px-6 pt-4 border-b border-slate-200 dark:border-slate-800 flex gap-2">
+        <button id="tabAddLecture" onclick="switchAddTab('lecture')" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-azTeal-700 text-azTeal-700 dark:text-teal-400 cursor-pointer">
+          + Lecture &amp; Slideshow
+        </button>
+        <button id="tabAddQuestion" onclick="switchAddTab('question')" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">
+          + Practice Question
+        </button>
+        <button id="tabAddCourse" onclick="switchAddTab('course')" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">
+          + Course / Block
+        </button>
+      </div>
+
+      <div class="p-6 max-h-[75vh] overflow-y-auto">
+        <!-- FORM A: ADD LECTURE -->
+        <form id="formAddLecture" onsubmit="handleCreateLecture(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Course / Block *</label>
+              <select id="newLectureCourseId" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Lecture Title *</label>
+              <input type="text" id="newLectureTitle" required placeholder="e.g., Brachial Plexus & Upper Limb" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Attach Local Slideshow PDF (Private)</label>
+              <input type="file" id="newLecturePdfFile" accept="application/pdf" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-azTeal-100 file:text-azTeal-800 hover:file:bg-azTeal-200 cursor-pointer" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Or Slideshow Link (Optional)</label>
+              <input type="url" id="newLectureUrl" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">High-Yield Summary &amp; Objectives</label>
+            <textarea id="newLectureNotes" rows="4" placeholder="Paste key learning objectives, clinical correlations, or OMM pearls..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-sm font-bold shadow cursor-pointer">Save Lecture</button>
+          </div>
+        </form>
+
+        <!-- FORM B: ADD PRACTICE QUESTION -->
+        <form id="formAddQuestion" onsubmit="handleCreateQuestion(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Course / Block *</label>
+              <select id="newQuestionCourseId" onchange="populateNewQuestionLectures()" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Linked Lecture (Optional)</label>
+              <select id="newQuestionLectureId" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Clinical Vignette / Question Stem *</label>
+            <textarea id="newQuestionStem" required rows="3" placeholder="A 24-year-old male presents after a fall onto an outstretched hand..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase text-slate-500">Answer Choices (Select the radio button next to the correct answer) *</label>
+            <div class="flex items-center gap-2">
+              <input type="radio" name="correctOptionIdx" value="0" checked class="accent-emerald-600 w-4 h-4" />
+              <span class="font-bold text-xs w-5">A.</span>
+              <input type="text" id="newOpt0" required placeholder="Option A" class="flex-1 px-3 py-1.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="radio" name="correctOptionIdx" value="1" class="accent-emerald-600 w-4 h-4" />
+              <span class="font-bold text-xs w-5">B.</span>
+              <input type="text" id="newOpt1" required placeholder="Option B" class="flex-1 px-3 py-1.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="radio" name="correctOptionIdx" value="2" class="accent-emerald-600 w-4 h-4" />
+              <span class="font-bold text-xs w-5">C.</span>
+              <input type="text" id="newOpt2" required placeholder="Option C" class="flex-1 px-3 py-1.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="radio" name="correctOptionIdx" value="3" class="accent-emerald-600 w-4 h-4" />
+              <span class="font-bold text-xs w-5">D.</span>
+              <input type="text" id="newOpt3" required placeholder="Option D" class="flex-1 px-3 py-1.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="radio" name="correctOptionIdx" value="4" class="accent-emerald-600 w-4 h-4" />
+              <span class="font-bold text-xs w-5">E.</span>
+              <input type="text" id="newOpt4" placeholder="Option E (Optional)" class="flex-1 px-3 py-1.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Explanation &amp; Rationale *</label>
+            <textarea id="newQuestionExplanation" required rows="3" placeholder="Explain why the correct option is right and why key distractors are incorrect..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-sm font-bold shadow cursor-pointer">Add to QBank</button>
+          </div>
+        </form>
+
+        <!-- FORM C: ADD COURSE / BLOCK -->
+        <form id="formAddCourse" onsubmit="handleCreateCourse(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Course / Block Name *</label>
+              <input type="text" id="newCourseName" required placeholder="e.g., Cardiopulmonary System" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Curriculum Term / Quarter</label>
+              <input type="text" id="newCourseTerm" placeholder="e.g., OMS-I Fall / Block 3" value="OMS-I" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Short Description</label>
+            <input type="text" id="newCourseDesc" placeholder="Key topics, faculty directors, or exam focus..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-sm font-bold shadow cursor-pointer">Create Course</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: BULK AI QUESTION IMPORTER, BACKUP & GITHUB REPO SYNC         -->
+  <!-- ===================================================================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-azTeal-900 dark:bg-slate-800 text-white flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Bulk AI Question Importer, Backup &amp; GitHub Sync</h3>
+        <button onclick="closeSyncModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6 max-h-[80vh] overflow-y-auto space-y-6">
+
+        <!-- Section 1: Bulk AI Question Generator Workflow -->
+        <div class="p-4 rounded-2xl bg-azSand-50 dark:bg-slate-800/80 border border-azSand-200 dark:border-slate-700 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">1. Fast AI Lecture-to-Quiz Importer</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300">Copy the prompt below, paste your lecture notes into Gemini/ChatGPT, then paste the JSON output here to add 10+ questions at once.</p>
+            </div>
+            <button onclick="copyAiPromptTemplate()" class="px-3 py-1.5 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-xs font-bold cursor-pointer">
+              Copy AI Prompt
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Target Course for Imported Questions</label>
+              <select id="bulkImportCourseId" class="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></select>
+            </div>
+          </div>
+
+          <textarea id="bulkJsonTextarea" rows="4" placeholder='Paste JSON array here, e.g. [{"stem":"...","options":["A","B","C","D"],"correctIndex":1,"explanation":"..."}]' class="w-full p-3 rounded-xl font-mono text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700"></textarea>
+
+          <div class="flex justify-end">
+            <button onclick="importBulkQuestionsJson()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer">
+              Import Questions into QBank
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: MacBook <-> iPad JSON Backup File -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">2. Local Backup File (MacBook &harr; iPad)</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Download all courses, notes, questions, and test stats as a single file or restore a backup.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="exportFullBackup()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold cursor-pointer">
+              Export .JSON
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold cursor-pointer">
+              Import .JSON
+              <input type="file" accept="application/json" class="hidden" onchange="importFullBackup(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Section 3: Direct GitHub Repository Sync (Optional) -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div>
+            <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">3. Direct GitHub Repository Sync (Optional)</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300">
+              Connect a GitHub Personal Access Token (<code class="font-mono">repo</code> scope) to push/pull <code class="font-mono">azcom-study-data.json</code> straight to your GitHub repo without visiting GitHub.com.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" id="ghOwnerInput" placeholder="GitHub Username (e.g., prestonsharvey)" class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="ghRepoInput" placeholder="Repo Name (e.g., azcom-study-hub)" class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <input type="password" id="ghTokenInput" placeholder="GitHub Fine-Grained / Classic Token" class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button onclick="saveGitHubConfig()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer">Save Settings</button>
+            <button onclick="pullFromGitHub()" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Pull from GitHub</button>
+            <button onclick="pushToGitHub()" class="px-3.5 py-1.5 rounded-xl bg-azTeal-700 hover:bg-azTeal-600 text-white text-xs font-bold cursor-pointer">Push to GitHub</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. STARTER AZCOM CURRICULUM DATA (Pre-seeded OMS-I / OMS-II Blocks)
+     * =========================================================================
+     */
+    const STORAGE_KEY = "azcom_study_hub_state_v1";
+    const GH_CONFIG_KEY = "azcom_github_sync_config_v1";
+
+    const DEFAULT_STATE = {
+      courses: [
+        {
+          id: "course-omm",
+          name: "Osteopathic Manipulative Medicine (OMM)",
+          term: "OMS-I & OMS-II Core",
+          description: "Somatic dysfunction diagnosis (TART), Fryette's laws, HVLA, Muscle Energy, Counterstrain, and viscerosomatic reflexes."
+        },
+        {
+          id: "course-anat",
+          name: "Gross Anatomy & Embryology",
+          term: "OMS-I Block 1–2",
+          description: "Musculoskeletal, neuroanatomy, thorax, abdomen, pelvis, and developmental embryology correlations."
+        },
+        {
+          id: "course-phys",
+          name: "Medical Physiology",
+          term: "OMS-I Core",
+          description: "Cardiovascular hemodynamics, pulmonary mechanics, renal clearance, GI motility, and endocrine feedback loops."
+        },
+        {
+          id: "course-biochem",
+          name: "Biochemistry & Molecular Genetics",
+          term: "OMS-I Block 1",
+          description: "Metabolic pathways, enzyme kinetics, lysosomal storage disorders, DNA repair, and nutrition."
+        },
+        {
+          id: "course-immuno",
+          name: "Immunology & Microbiology",
+          term: "OMS-I / OMS-II",
+          description: "Innate/adaptive immunity, hypersensitivity reactions, bacteriology, virology, mycology, and parasitology."
+        },
+        {
+          id: "course-pathpharm",
+          name: "Pathology & Pharmacology",
+          term: "OMS-II Organ Systems",
+          description: "Mechanisms of disease, autonomic pharmacology, antimicrobials, cardiovascular drugs, and clinical therapeutics."
+        }
+      ],
+      lectures: [
+        {
+          id: "lec-omm-1",
+          courseId: "course-omm",
+          title: "Fryette's Laws & Thoracic Spine Biomechanics",
+          slideUrl: "",
+          hasLocalPdf: false,
+          notes: "• Type I (Neutral): Sidebending and rotation occur to OPPOSITE sides (group curves, e.g., T3–T7 N S_R R_L).\n• Type II (Non-neutral — Flexed or Extended): Sidebending and rotation occur to the SAME side (single segment, e.g., T4 F R_R S_R).\n• Type III: Motion introduced in one plane modifies motion in the other two planes.\n• Remember: Cervical spine C2–C7 always rotates and sidebends to the SAME side regardless of flexion/extension!"
+        },
+        {
+          id: "lec-anat-1",
+          courseId: "course-anat",
+          title: "Brachial Plexus Lesions & Peripheral Nerve Palsies",
+          slideUrl: "",
+          hasLocalPdf: false,
+          notes: "• Erb-Duchenne Palsy (C5–C6 upper trunk): 'Waiter's tip' deformity (adducted, internally rotated arm, extended elbow, pronated forearm). Loss of suprascapular, musculocutaneous, axillary.\n• Klumpke Palsy (C8–T1 lower trunk): Total claw hand (lumbricals/interossei lost); often associated with Horner syndrome (ptosis, miosis, anhidrosis).\n• Long Thoracic Nerve (C5–C7): Serratus anterior paralysis -> winged scapula ('C5, 6, 7 raise your arms to heaven')."
+        },
+        {
+          id: "lec-phys-1",
+          courseId: "course-phys",
+          title: "Cardiac Cycle, Pressure-Volume Loops & Starling Forces",
+          slideUrl: "",
+          hasLocalPdf: false,
+          notes: "• S1 = Mitral & Tricuspid closure (beginning of isovolumetric contraction).\n• S2 = Aortic & Pulmonic closure (beginning of isovolumetric relaxation).\n• Increased Afterload -> increased end-systolic volume (ESV), decreased stroke volume (SV), loop narrows and gets taller.\n• Increased Preload -> increased end-diastolic volume (EDV), increased SV (Frank-Starling mechanism)."
+        },
+        {
+          id: "lec-pathpharm-1",
+          courseId: "course-pathpharm",
+          title: "Autonomic Pharmacology: Adrenergic & Cholinergic Agonists/Antagonists",
+          slideUrl: "",
+          hasLocalPdf: false,
+          notes: "• Alpha-1: Vasoconstriction, pupillary dilator (mydriasis), internal urethral sphincter contraction.\n• Alpha-2: Presynaptic inhibition of NE release (Clonidine, Guanfacine).\n• Beta-1: Increased HR (chronotropy), contractility (inotropy), AV conduction, and renin release.\n• Beta-2: Bronchodilation, vasodilation in skeletal muscle, uterine relaxation (tocolysis)."
+        }
+      ],
+      questions: [
+        {
+          id: "q-omm-1",
+          courseId: "course-omm",
+          lectureId: "lec-omm-1",
+          stem: "A 29-year-old OMS-I student is evaluated in the AZCOM OMM lab for upper back tightness. Structural examination reveals a single thoracic segment at T5 that is flexed, rotated right, and sidebent right (T5 F R_R S_R). According to Fryette's principles, which of the following best describes this somatic dysfunction?",
+          options: [
+            "Type I somatic dysfunction involving a group of vertebrae in neutral",
+            "Type II somatic dysfunction involving a single segment in non-neutral",
+            "Type III somatic dysfunction caused by primary sacral torsion",
+            "A physiologic adaptive curve requiring direct HVLA into extension",
+            "An atlantoaxial (AA) somatic dysfunction where sidebending and rotation are opposite"
+          ],
+          correctIndex: 1,
+          explanation: "Fryette's Type II principle states that when a single thoracic or lumbar segment is placed in a non-neutral position (marked flexion or extension), rotation and sidebending occur to the SAME side (here, rotated right and sidebent right). Type I involves a group of 3 or more segments in neutral with rotation and sidebending to opposite sides."
+        },
+        {
+          id: "q-omm-2",
+          courseId: "course-omm",
+          lectureId: "lec-omm-1",
+          stem: "A 46-year-old male presents with acute epigastric pain radiating to the back and elevated serum lipase. On osteopathic structural examination, tissue texture changes and paraspinal hypertonicity are most likely to be palpated at which spinal levels due to viscerosomatic reflexes?",
+          options: [
+            "T1–T4 on the left",
+            "T5–T9 on the left",
+            "T10–L2 on the right",
+            "C3–C5 bilaterally",
+            "S2–S4 bilaterally"
+          ],
+          correctIndex: 1,
+          explanation: "The pancreas receives sympathetic innervation from the greater splanchnic nerve (T5–T9) and primarily produces viscerosomatic reflexes at T5–T9 on the left (whereas liver/gallbladder map primarily to T5–T9 on the right, and appendix maps to T12 on the right)."
+        },
+        {
+          id: "q-anat-1",
+          courseId: "course-anat",
+          lectureId: "lec-anat-1",
+          stem: "A 32-year-old female undergoes radical mastectomy with axillary lymph node dissection. Two weeks postoperatively, she notices difficulty combing her hair and lifting her right arm above the horizontal plane. Physical examination demonstrates medial winging of the right scapula when pushing against a wall. Injury to which nerve best explains these findings?",
+          options: [
+            "Thoracodorsal nerve",
+            "Axillary nerve",
+            "Long thoracic nerve",
+            "Suprascapular nerve",
+            "Dorsal scapular nerve"
+          ],
+          correctIndex: 2,
+          explanation: "The long thoracic nerve (C5, C6, C7) innervates the serratus anterior muscle, which holds the medial border of the scapula against the thoracic wall and upwardly rotates the glenoid cavity to allow abduction above 90 degrees. It runs superficially along the lateral thoracic wall and is vulnerable during axillary dissection."
+        },
+        {
+          id: "q-phys-1",
+          courseId: "course-phys",
+          lectureId: "lec-phys-1",
+          stem: "A 64-year-old male with longstanding untreated hypertension undergoes echocardiography. Compared with a healthy control, how does chronically increased aortic afterload acutely alter his left ventricular pressure-volume loop?",
+          options: [
+            "Decreased end-systolic volume and increased stroke volume",
+            "Increased end-systolic volume and decreased stroke volume",
+            "Decreased left ventricular peak systolic pressure",
+            "Widened loop width with a lower end-diastolic volume",
+            "Earlier closure of the aortic valve at a lower pressure"
+          ],
+          correctIndex: 1,
+          explanation: "Increased afterload makes it harder for the left ventricle to eject blood against higher aortic pressure. Consequently, the ventricle generates a higher peak systolic pressure, ejects less blood (decreased stroke volume, narrower loop), and retains a larger end-systolic volume (ESV)."
+        },
+        {
+          id: "q-biochem-1",
+          courseId: "course-biochem",
+          lectureId: "",
+          stem: "A 6-month-old infant presents with developmental regression, an exaggerated startle response to noise, and a cherry-red spot on macular examination. Hepatosplenomegaly is absent. Deficiency of which lysosomal enzyme is responsible for this presentation?",
+          options: [
+            "Sphingomyelinase",
+            "Beta-glucocerebrosidase",
+            "Hexosaminidase A",
+            "Alpha-galactosidase A",
+            "Galactocerebrosidase"
+          ],
+          correctIndex: 2,
+          explanation: "Tay-Sachs disease is caused by an autosomal recessive deficiency of Hexosaminidase A, leading to accumulation of GM2 ganglioside in neurons. It presents with neurodegeneration, hyperacusis/startle reflex, and a cherry-red macula WITHOUT hepatosplenomegaly (unlike Niemann-Pick disease, which involves sphingomyelinase deficiency and hepatosplenomegaly)."
+        },
+        {
+          id: "q-pathpharm-1",
+          courseId: "course-pathpharm",
+          lectureId: "lec-pathpharm-1",
+          stem: "A 58-year-old male with benign prostatic hyperplasia (BPH) and hypertension is started on a medication that selectively antagonizes alpha-1 adrenergic receptors. Which adverse effect should the clinician specifically counsel him about after taking his first dose?",
+          options: [
+            "Severe reflex bradycardia",
+            "First-dose orthostatic hypotension and syncope",
+            "Bronchospasm in patients with mild asthma",
+            "Hyperkalemia due to reduced aldosterone secretion",
+            "Urinary retention"
+          ],
+          correctIndex: 1,
+          explanation: "Selective alpha-1 antagonists (such as prazosin, terazosin, and doxazosin) relax vascular smooth muscle as well as smooth muscle in the bladder neck/prostate. Vasodilation can cause marked first-dose orthostatic hypotension and dizziness, so patients are advised to take the initial dose at bedtime."
+        }
+      ],
+      stats: {
+        // Map of questionId -> { attempts: number, correct: number, flagged: boolean, lastWrong: boolean }
+      }
+    };
+
+    let appState = null;
+
+    /**
+     * =========================================================================
+     * 2. INDEXEDDB STORAGE FOR PRIVATE LOCAL LECTURE PDFs
+     * =========================================================================
+     */
+    const PDF_DB_NAME = "azcom_private_pdfs_db";
+    const PDF_STORE_NAME = "lecture_pdfs";
+
+    function openPdfDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(PDF_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(PDF_STORE_NAME)) {
+            db.createObjectStore(PDF_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfBlob(lectureId, fileBlob) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE_NAME, "readwrite");
+        tx.objectStore(PDF_STORE_NAME).put(fileBlob, lectureId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getPdfBlob(lectureId) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE_NAME, "readonly");
+        const req = tx.objectStore(PDF_STORE_NAME).get(lectureId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deletePdfBlob(lectureId) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE_NAME, "readwrite");
+        tx.objectStore(PDF_STORE_NAME).delete(lectureId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 3. STATE PERSISTENCE & INITIALIZATION
+     * =========================================================================
+     */
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          if (!appState.stats) appState.stats = {};
+        } else {
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveAppState();
+        }
+      } catch (e) {
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("Storage warning: browser localStorage is full.", "error");
+      }
+      updateTopStats();
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg =
+        type === "error"
+          ? "bg-rose-600 text-white"
+          : type === "info"
+          ? "bg-slate-900 text-white"
+          : "bg-azTeal-800 text-white border border-teal-400/40";
+      toast.className = `${bg} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold transition-all pointer-events-auto`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      localStorage.setItem("azcom_dark_mode", isDark ? "1" : "0");
+      document.getElementById("darkModeIcon").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function initDarkMode() {
+      const saved = localStorage.getItem("azcom_dark_mode");
+      if (saved === "1") {
+        document.documentElement.classList.add("dark");
+        document.getElementById("darkModeIcon").textContent = "☀️";
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. NAVIGATION & TOP STATS
+     * =========================================================================
+     */
+    let activeView = "curriculum";
+    let selectedCourseFilter = "all";
+
+    function switchView(viewName) {
+      activeView = viewName;
+      ["curriculum", "qbank", "analytics"].forEach((v) => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          viewEl.classList.remove("hidden");
+          navBtn.className =
+            "nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-azTeal-950 shadow cursor-pointer";
+        } else {
+          viewEl.classList.add("hidden");
+          navBtn.className =
+            "nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-teal-100 hover:text-white cursor-pointer";
+        }
+      });
+
+      if (viewName === "curriculum") renderCurriculumView();
+      if (viewName === "qbank") populateQBankBuilderFilters();
+      if (viewName === "analytics") renderAnalyticsView();
+    }
+
+    function updateTopStats() {
+      document.getElementById("statCourses").textContent = appState.courses.length;
+      document.getElementById("statLectures").textContent = appState.lectures.length;
+      document.getElementById("statQuestions").textContent = appState.questions.length;
+
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+      Object.values(appState.stats || {}).forEach((s) => {
+        totalAttempts += s.attempts || 0;
+        totalCorrect += s.correct || 0;
+      });
+
+      const accEl = document.getElementById("statAccuracy");
+      if (totalAttempts === 0) {
+        accEl.textContent = "—";
+      } else {
+        const pct = Math.round((totalCorrect / totalAttempts) * 100);
+        accEl.textContent = `${pct}% (${totalCorrect}/${totalAttempts})`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. VIEW 1: CURRICULUM, SLIDES & LECTURES RENDERING
+     * =========================================================================
+     */
+    function selectCourseFilter(courseId) {
+      selectedCourseFilter = courseId;
+      renderCurriculumView();
+    }
+
+    function renderCurriculumView() {
+      const sidebar = document.getElementById("courseSidebarList");
+      const grid = document.getElementById("lectureCardsGrid");
+      const query = (document.getElementById("curriculumSearch").value || "").trim().toLowerCase();
+
+      // Build sidebar items
+      const allCount = appState.lectures.length;
+      let sidebarHtml = `
+        <button onclick="selectCourseFilter('all')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition cursor-pointer ${
+          selectedCourseFilter === "all"
+            ? "bg-azTeal-700 text-white shadow-xs"
+            : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+        }">
+          <span>All Courses &amp; Blocks</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] ${
+            selectedCourseFilter === "all" ? "bg-white/20 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+          }">${allCount}</span>
+        </button>
+      `;
+
+      appState.courses.forEach((c) => {
+        const count = appState.lectures.filter((l) => l.courseId === c.id).length;
+        const active = selectedCourseFilter === c.id;
+        sidebarHtml += `
+          <button onclick="selectCourseFilter('${c.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+            active
+              ? "bg-azTeal-700 text-white font-bold shadow-xs"
+              : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+          }">
+            <span class="truncate">${escapeHtml(c.name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] shrink-0 ${
+              active ? "bg-white/20 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+            }">${count}</span>
+          </button>
+        `;
+      });
+      sidebar.innerHTML = sidebarHtml;
+
+      // Update active course header
+      if (selectedCourseFilter === "all") {
+        document.getElementById("activeCourseHeading").textContent = "All AZCOM Courses";
+        document.getElementById("activeCourseTermBadge").textContent = "OMS-I / OMS-II";
+        document.getElementById("activeCourseDesc").textContent =
+          "Click any lecture card to open its slideshow viewer, edit high-yield notes, or launch a targeted quiz.";
+      } else {
+        const course = appState.courses.find((c) => c.id === selectedCourseFilter);
+        if (course) {
+          document.getElementById("activeCourseHeading").textContent = course.name;
+          document.getElementById("activeCourseTermBadge").textContent = course.term || "AZCOM Block";
+          document.getElementById("activeCourseDesc").textContent = course.description || "";
+        }
+      }
+
+      // Filter lectures
+      const filteredLectures = appState.lectures.filter((lec) => {
+        const matchesCourse = selectedCourseFilter === "all" || lec.courseId === selectedCourseFilter;
+        if (!matchesCourse) return false;
+        if (!query) return true;
+        return (
+          lec.title.toLowerCase().includes(query) ||
+          (lec.notes || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (filteredLectures.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 p-8 text-center">
+            <p class="font-bold text-slate-700 dark:text-slate-200">No lectures found in this filter yet.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Add a lecture slideshow or high-yield study note right inside the app.</p>
+            <button onclick="openAddModal('lecture')" class="px-4 py-2 rounded-xl bg-azTeal-700 text-white text-xs font-bold cursor-pointer">+ Add First Lecture</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredLectures
+        .map((lec) => {
+          const course = appState.courses.find((c) => c.id === lec.courseId);
+          const qCount = appState.questions.filter((q) => q.lectureId === lec.id).length;
+          const slideBadge = lec.hasLocalPdf
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">📄 Local PDF</span>`
+            : lec.slideUrl
+            ? `<span class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300 text-[11px] font-bold">🔗 Slide Link</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px] font-semibold">Notes Only</span>`;
+
+          return `
+            <article onclick="openLectureViewer('${lec.id}')" class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-azTeal-600 dark:hover:border-teal-500 p-5 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-azTeal-700 dark:text-teal-400 truncate">
+                    ${escapeHtml(course ? course.name : "General")}
+                  </span>
+                  ${slideBadge}
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-azTeal-700 dark:group-hover:text-teal-300 transition">
+                  ${escapeHtml(lec.title)}
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 line-clamp-3 whitespace-pre-line leading-relaxed">
+                  ${escapeHtml(lec.notes || "Click to attach lecture PDF slides and write high-yield pearls...")}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-500 dark:text-slate-400">${qCount} QBank Question${qCount === 1 ? "" : "s"}</span>
+                <span class="font-extrabold text-azTeal-700 dark:text-teal-400 group-hover:translate-x-0.5 transition">Open Slides &amp; Notes &rarr;</span>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    /**
+     * =========================================================================
+     * 6. SPLIT-SCREEN LECTURE SLIDESHOW VIEWER & NOTES EDITOR
+     * =========================================================================
+     */
+    let currentlyViewedLectureId = null;
+    let currentPdfObjectUrl = null;
+
+    async function openLectureViewer(lectureId) {
+      const lec = appState.lectures.find((l) => l.id === lectureId);
+      if (!lec) return;
+      currentlyViewedLectureId = lectureId;
+
+      const course = appState.courses.find((c) => c.id === lec.courseId);
+      document.getElementById("viewerCourseBadge").textContent = course ? course.name : "AZCOM";
+      document.getElementById("viewerLectureTitle").textContent = lec.title;
+      document.getElementById("viewerNotesTextarea").value = lec.notes || "";
+      document.getElementById("viewerSlideUrlInput").value = lec.slideUrl || "";
+
+      const extLink = document.getElementById("viewerExternalLink");
+      if (lec.slideUrl) {
+        extLink.href = lec.slideUrl;
+        extLink.classList.remove("hidden");
+      } else {
+        extLink.classList.add("hidden");
+      }
+
+      const container = document.getElementById("viewerSlideContainer");
+      const statusEl = document.getElementById("viewerSlideStatus");
+
+      if (currentPdfObjectUrl) {
+        URL.revokeObjectURL(currentPdfObjectUrl);
+        currentPdfObjectUrl = null;
+      }
+
+      if (lec.hasLocalPdf) {
+        try {
+          const blob = await getPdfBlob(lec.id);
+          if (blob) {
+            currentPdfObjectUrl = URL.createObjectURL(blob);
+            statusEl.textContent = "Private Local PDF Loaded (Stored on this device)";
+            container.innerHTML = `<iframe src="${currentPdfObjectUrl}" class="w-full h-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white" title="Lecture Slides"></iframe>`;
+          } else {
+            statusEl.textContent = "Local PDF not found on this device — re-attach below";
+            container.innerHTML = renderEmptySlidePlaceholder();
+          }
+        } catch (err) {
+          statusEl.textContent = "Unable to read local PDF";
+          container.innerHTML = renderEmptySlidePlaceholder();
+        }
+      } else if (lec.slideUrl) {
+        statusEl.textContent = "External Slideshow Link Attached";
+        container.innerHTML = `
+          <div class="text-center max-w-md p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+            <div class="text-3xl">🎞️</div>
+            <h4 class="font-extrabold text-base">External Slideshow Deck</h4>
+            <p class="text-xs text-slate-500">Some portals (like Canvas or Google Drive) block inside-frame previews. Click below to open your deck side-by-side, or attach a local PDF copy for built-in viewing.</p>
+            <a href="${escapeHtml(lec.slideUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-azTeal-700 text-white text-xs font-bold">Open Slideshow in New Tab &nearr;</a>
+          </div>
+        `;
+      } else {
+        statusEl.textContent = "No PDF attached yet";
+        container.innerHTML = renderEmptySlidePlaceholder();
+      }
+
+      document.getElementById("lectureViewerModal").classList.remove("hidden");
+    }
+
+    function renderEmptySlidePlaceholder() {
+      return `
+        <div class="text-center max-w-sm p-6 space-y-2 text-slate-500">
+          <div class="text-4xl">📑</div>
+          <p class="font-bold text-sm text-slate-700 dark:text-slate-300">Attach Your Teacher's PDF Slideshow</p>
+          <p class="text-xs">Click <strong>"Attach / Replace Local PDF"</strong> above to view your slides right here while taking notes. Your PDF stays privately in your MacBook/iPad browser storage.</p>
+        </div>
+      `;
+    }
+
+    function closeLectureViewer() {
+      document.getElementById("lectureViewerModal").classList.add("hidden");
+      if (currentPdfObjectUrl) {
+        URL.revokeObjectURL(currentPdfObjectUrl);
+        currentPdfObjectUrl = null;
+      }
+      currentlyViewedLectureId = null;
+      renderCurriculumView();
+    }
+
+    async function attachPdfToViewedLecture(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !currentlyViewedLectureId) return;
+      try {
+        await savePdfBlob(currentlyViewedLectureId, file);
+        const lec = appState.lectures.find((l) => l.id === currentlyViewedLectureId);
+        if (lec) {
+          lec.hasLocalPdf = true;
+          saveAppState();
+          showToast("Slideshow PDF attached privately to this device!");
+          openLectureViewer(currentlyViewedLectureId);
+        }
+      } catch (e) {
+        showToast("Could not save PDF file to IndexedDB.", "error");
+      }
+    }
+
+    function saveViewedLectureEdits() {
+      if (!currentlyViewedLectureId) return;
+      const lec = appState.lectures.find((l) => l.id === currentlyViewedLectureId);
+      if (!lec) return;
+      lec.notes = document.getElementById("viewerNotesTextarea").value;
+      lec.slideUrl = document.getElementById("viewerSlideUrlInput").value.trim();
+      saveAppState();
+      showToast("Lecture notes and link saved!");
+      openLectureViewer(currentlyViewedLectureId);
+    }
+
+    async function deleteViewedLecture() {
+      if (!currentlyViewedLectureId) return;
+      const idx = appState.lectures.findIndex((l) => l.id === currentlyViewedLectureId);
+      if (idx === -1) return;
+      const removed = appState.lectures.splice(idx, 1)[0];
+      if (removed.hasLocalPdf) {
+        await deletePdfBlob(removed.id).catch(() => {});
+      }
+      saveAppState();
+      closeLectureViewer();
+      showToast("Lecture deleted.", "info");
+    }
+
+    function launchQuizForViewedLecture() {
+      if (!currentlyViewedLectureId) return;
+      const lec = appState.lectures.find((l) => l.id === currentlyViewedLectureId);
+      closeLectureViewer();
+      switchView("qbank");
+      if (lec) {
+        document.getElementById("qbankCourseSelect").value = lec.courseId;
+        populateQBankLectureFilter();
+        document.getElementById("qbankLectureSelect").value = lec.id;
+        updateAvailableQuestionCount();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. VIEW 2: PRACTICE TEST BUILDER & BOARD-STYLE RUNNER
+     * =========================================================================
+     */
+    let activeTest = null;
+    let examTimerInterval = null;
+
+    function populateQBankBuilderFilters() {
+      const courseSel = document.getElementById("qbankCourseSelect");
+      const currentVal = courseSel.value || "all";
+      courseSel.innerHTML =
+        `<option value="all">All AZCOM Courses (${appState.questions.length} Qs)</option>` +
+        appState.courses
+          .map((c) => {
+            const count = appState.questions.filter((q) => q.courseId === c.id).length;
+            return `<option value="${c.id}">${escapeHtml(c.name)} (${count} Qs)</option>`;
+          })
+          .join("");
+      courseSel.value = currentVal;
+      populateQBankLectureFilter();
+    }
+
+    function populateQBankLectureFilter() {
+      const courseId = document.getElementById("qbankCourseSelect").value;
+      const lecSel = document.getElementById("qbankLectureSelect");
+      const relevantLectures =
+        courseId === "all"
+          ? appState.lectures
+          : appState.lectures.filter((l) => l.courseId === courseId);
+
+      lecSel.innerHTML =
+        `<option value="all">All Lectures in Selection</option>` +
+        relevantLectures
+          .map((l) => `<option value="${l.id}">${escapeHtml(l.title)}</option>`)
+          .join("");
+
+      updateAvailableQuestionCount();
+    }
+
+    function getFilteredQuestionPool() {
+      const courseId = document.getElementById("qbankCourseSelect").value;
+      const lectureId = document.getElementById("qbankLectureSelect").value;
+      const poolType = document.getElementById("qbankPoolSelect").value;
+
+      return appState.questions.filter((q) => {
+        if (courseId !== "all" && q.courseId !== courseId) return false;
+        if (lectureId !== "all" && q.lectureId !== lectureId) return false;
+
+        const st = appState.stats[q.id];
+        if (poolType === "missed") {
+          return st && (st.lastWrong || st.flagged);
+        }
+        if (poolType === "unanswered") {
+          return !st || !st.attempts;
+        }
+        return true;
+      });
+    }
+
+    function updateAvailableQuestionCount() {
+      const pool = getFilteredQuestionPool();
+      document.getElementById("availablePoolCount").textContent = pool.length;
+    }
+
+    function highlightModeCard() {
+      const mode = document.querySelector('input[name="testMode"]:checked').value;
+      const tutorCard = document.getElementById("modeCardTutor");
+      const examCard = document.getElementById("modeCardExam");
+      if (mode === "tutor") {
+        tutorCard.className = "flex items-start gap-3 p-4 rounded-2xl border-2 border-azTeal-600 bg-azTeal-50/60 dark:bg-azTeal-950/40 cursor-pointer";
+        examCard.className = "flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 cursor-pointer";
+      } else {
+        examCard.className = "flex items-start gap-3 p-4 rounded-2xl border-2 border-azTeal-600 bg-azTeal-50/60 dark:bg-azTeal-950/40 cursor-pointer";
+        tutorCard.className = "flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 cursor-pointer";
+      }
+    }
+
+    function startPracticeTest() {
+      const pool = getFilteredQuestionPool();
+      if (pool.length === 0) {
+        showToast("No questions match that filter yet! Add questions or choose 'All'.", "error");
+        return;
+      }
+
+      const countVal = document.getElementById("qbankCountSelect").value;
+      const mode = document.querySelector('input[name="testMode"]:checked').value;
+
+      // Shuffle pool
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const selected = countVal === "all" ? shuffled : shuffled.slice(0, parseInt(countVal, 10));
+
+      activeTest = {
+        mode,
+        questions: selected,
+        currentIndex: 0,
+        userAnswers: {}, // index -> optionIdx
+        submitted: {}, // index -> boolean
+        struckOptions: {}, // index -> Set of optionIdx
+        secondsRemaining: selected.length * 75
+      };
+
+      document.getElementById("testSetupPanel").classList.add("hidden");
+      document.getElementById("testSummaryPanel").classList.add("hidden");
+      document.getElementById("activeTestRunner").classList.remove("hidden");
+
+      const badge = document.getElementById("testModeBadge");
+      const timerBox = document.getElementById("examTimerBox");
+      if (mode === "exam") {
+        badge.textContent = "Timed Exam Mode";
+        badge.className = "px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold uppercase";
+        timerBox.classList.remove("hidden");
+        startExamTimer();
+      } else {
+        badge.textContent = "Tutor Mode";
+        badge.className = "px-2.5 py-1 rounded-lg bg-azTeal-600 text-white text-xs font-extrabold uppercase";
+        timerBox.classList.add("hidden");
+      }
+
+      renderActiveQuestion();
+    }
+
+    function startExamTimer() {
+      clearInterval(examTimerInterval);
+      updateTimerDisplay();
+      examTimerInterval = setInterval(() => {
+        if (!activeTest) return clearInterval(examTimerInterval);
+        activeTest.secondsRemaining -= 1;
+        updateTimerDisplay();
+        if (activeTest.secondsRemaining <= 0) {
+          clearInterval(examTimerInterval);
+          showToast("Time expired! Scoring your practice block.", "info");
+          endPracticeTest();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      if (!activeTest) return;
+      const mins = Math.floor(Math.max(0, activeTest.secondsRemaining) / 60);
+      const secs = Math.max(0, activeTest.secondsRemaining) % 60;
+      document.getElementById("examTimerText").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function renderActiveQuestion() {
+      if (!activeTest) return;
+      const idx = activeTest.currentIndex;
+      const q = activeTest.questions[idx];
+      const total = activeTest.questions.length;
+
+      document.getElementById("testQuestionCounter").textContent = `Question ${idx + 1} of ${total}`;
+
+      // Course & Lecture tag
+      const course = appState.courses.find((c) => c.id === q.courseId);
+      const lec = appState.lectures.find((l) => l.id === q.lectureId);
+      document.getElementById("questionCourseTag").textContent =
+        `${course ? course.name : "AZCOM"}${lec ? " • " + lec.title : ""}`;
+
+      // Flag status
+      const st = appState.stats[q.id] || {};
+      document.getElementById("flagLabel").textContent = st.flagged ? "Flagged" : "Flag for Review";
+      document.getElementById("flagQuestionBtn").className = st.flagged
+        ? "px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+        : "px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer";
+
+      // Navigator strip
+      const strip = document.getElementById("questionNumberStrip");
+      strip.innerHTML = activeTest.questions
+        .map((item, i) => {
+          const isCurrent = i === idx;
+          const isSub = activeTest.submitted[i];
+          const isAns = activeTest.userAnswers[i] !== undefined;
+          const qStat = appState.stats[item.id] || {};
+          let pillClass = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+
+          if (isSub && activeTest.mode === "tutor") {
+            const correct = activeTest.userAnswers[i] === item.correctIndex;
+            pillClass = correct ? "bg-emerald-600 text-white" : "bg-rose-600 text-white";
+          } else if (isAns) {
+            pillClass = "bg-azTeal-700 text-white";
+          }
+
+          return `
+            <button onclick="jumpToQuestion(${i})" class="w-8 h-8 rounded-lg text-xs font-extrabold transition cursor-pointer relative ${pillClass} ${
+              isCurrent ? "ring-2 ring-amber-400 scale-105" : ""
+            }">
+              ${i + 1}
+              ${qStat.flagged ? '<span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-400"></span>' : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      // Stem
+      document.getElementById("questionStemText").textContent = q.stem;
+
+      // Options
+      const letters = ["A", "B", "C", "D", "E"];
+      const chosen = activeTest.userAnswers[idx];
+      const isSubmitted = !!activeTest.submitted[idx];
+      const struckSet = activeTest.struckOptions[idx] || new Set();
+
+      const optionsHtml = q.options
+        .map((optText, optIdx) => {
+          const isChosen = chosen === optIdx;
+          const isCorrect = optIdx === q.correctIndex;
+          const isStruck = struckSet.has(optIdx);
+
+          let cardStyle =
+            "border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-azTeal-600";
+          let badgeStyle =
+            "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200";
+
+          if (isSubmitted && activeTest.mode === "tutor") {
+            if (isCorrect) {
+              cardStyle = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40";
+              badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            } else if (isChosen && !isCorrect) {
+              cardStyle = "border-rose-500 bg-rose-50 dark:bg-rose-950/40";
+              badgeStyle = "bg-rose-600 text-white border-rose-600";
+            }
+          } else if (isChosen) {
+            cardStyle = "border-azTeal-700 bg-azTeal-50/80 dark:bg-azTeal-950/40 ring-2 ring-azTeal-600/30";
+            badgeStyle = "bg-azTeal-700 text-white border-azTeal-700";
+          }
+
+          return `
+            <div
+              onclick="selectAnswerOption(${optIdx})"
+              oncontextmenu="toggleStrikeOption(event, ${optIdx})"
+              class="p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 cursor-pointer ${cardStyle}"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${badgeStyle}">
+                  ${letters[optIdx]}
+                </span>
+                <span class="text-sm sm:text-base font-medium leading-snug ${isStruck ? "option-struck" : ""}">
+                  ${escapeHtml(optText)}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleStrikeOption(event, ${optIdx})"
+                title="Strike out distractor"
+                class="px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700 shrink-0 cursor-pointer"
+              >
+                <s>S</s>
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.getElementById("questionOptionsList").innerHTML = optionsHtml;
+
+      // Buttons & Explanation visibility
+      document.getElementById("prevQuestionBtn").disabled = idx === 0;
+      const submitBtn = document.getElementById("submitAnswerBtn");
+      const expBox = document.getElementById("questionExplanationBox");
+
+      if (activeTest.mode === "tutor") {
+        if (isSubmitted) {
+          submitBtn.classList.add("hidden");
+          expBox.classList.remove("hidden");
+          const isCorrect = chosen === q.correctIndex;
+          const verdictEl = document.getElementById("explanationVerdict");
+          verdictEl.textContent = isCorrect
+            ? `✓ Correct (${letters[q.correctIndex]})`
+            : `✕ Incorrect — Correct Answer: ${letters[q.correctIndex]}`;
+          verdictEl.className = isCorrect
+            ? "text-sm font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
+            : "text-sm font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-400";
+          expBox.className = isCorrect
+            ? "rounded-2xl p-5 bg-emerald-50/70 dark:bg-emerald-950/30 border-l-4 border-emerald-600 space-y-2"
+            : "rounded-2xl p-5 bg-rose-50/70 dark:bg-rose-950/30 border-l-4 border-rose-600 space-y-2";
+          document.getElementById("explanationBody").textContent = q.explanation;
+        } else {
+          submitBtn.classList.remove("hidden");
+          expBox.classList.add("hidden");
+        }
+      } else {
+        // Exam mode: hide submit button & explanation until block ends
+        submitBtn.classList.add("hidden");
+        expBox.classList.add("hidden");
+      }
+    }
+
+    function selectAnswerOption(optIdx) {
+      if (!activeTest) return;
+      const idx = activeTest.currentIndex;
+      if (activeTest.mode === "tutor" && activeTest.submitted[idx]) return;
+      activeTest.userAnswers[idx] = optIdx;
+      renderActiveQuestion();
+    }
+
+    function toggleStrikeOption(event, optIdx) {
+      event.stopPropagation();
+      event.preventDefault();
+      if (!activeTest) return;
+      const idx = activeTest.currentIndex;
+      if (!activeTest.struckOptions[idx]) {
+        activeTest.struckOptions[idx] = new Set();
+      }
+      if (activeTest.struckOptions[idx].has(optIdx)) {
+        activeTest.struckOptions[idx].delete(optIdx);
+      } else {
+        activeTest.struckOptions[idx].add(optIdx);
+      }
+      renderActiveQuestion();
+    }
+
+    function submitCurrentAnswer() {
+      if (!activeTest) return;
+      const idx = activeTest.currentIndex;
+      const chosen = activeTest.userAnswers[idx];
+      if (chosen === undefined) {
+        showToast("Please select an answer choice first.", "info");
+        return;
+      }
+      activeTest.submitted[idx] = true;
+      recordQuestionAttempt(activeTest.questions[idx], chosen);
+      renderActiveQuestion();
+    }
+
+    function recordQuestionAttempt(q, chosenIdx) {
+      if (!appState.stats[q.id]) {
+        appState.stats[q.id] = { attempts: 0, correct: 0, flagged: false, lastWrong: false };
+      }
+      const isCorrect = chosenIdx === q.correctIndex;
+      appState.stats[q.id].attempts += 1;
+      if (isCorrect) {
+        appState.stats[q.id].correct += 1;
+        appState.stats[q.id].lastWrong = false;
+      } else {
+        appState.stats[q.id].lastWrong = true;
+      }
+      saveAppState();
+    }
+
+    function toggleCurrentQuestionFlag() {
+      if (!activeTest) return;
+      const q = activeTest.questions[activeTest.currentIndex];
+      if (!appState.stats[q.id]) {
+        appState.stats[q.id] = { attempts: 0, correct: 0, flagged: false, lastWrong: false };
+      }
+      appState.stats[q.id].flagged = !appState.stats[q.id].flagged;
+      saveAppState();
+      renderActiveQuestion();
+    }
+
+    function navigateQuestion(delta) {
+      if (!activeTest) return;
+      const next = activeTest.currentIndex + delta;
+      if (next < 0 || next >= activeTest.questions.length) return;
+      activeTest.currentIndex = next;
+      renderActiveQuestion();
+    }
+
+    function jumpToQuestion(index) {
+      if (!activeTest) return;
+      activeTest.currentIndex = index;
+      renderActiveQuestion();
+    }
+
+    function endPracticeTest() {
+      if (!activeTest) return;
+      clearInterval(examTimerInterval);
+
+      // Record any answered-but-unsubmitted questions (e.g., in Exam Mode)
+      let correctCount = 0;
+      const letters = ["A", "B", "C", "D", "E"];
+
+      const reviewHtml = activeTest.questions
+        .map((q, i) => {
+          const chosen = activeTest.userAnswers[i];
+          if (chosen !== undefined && !activeTest.submitted[i]) {
+            recordQuestionAttempt(q, chosen);
+          }
+          const isCorrect = chosen === q.correctIndex;
+          if (isCorrect) correctCount += 1;
+
+          return `
+            <div class="p-4 rounded-2xl border ${
+              isCorrect
+                ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20"
+                : "border-rose-300 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-950/20"
+            } space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="${isCorrect ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}">
+                  Q${i + 1}: ${isCorrect ? "Correct" : chosen === undefined ? "Unanswered" : "Incorrect"}
+                </span>
+                <span class="text-slate-500">
+                  Your answer: ${chosen !== undefined ? letters[chosen] : "—"} | Correct: ${letters[q.correctIndex]}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(q.stem)}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">${escapeHtml(q.explanation)}</p>
+            </div>
+          `;
+        })
+        .join("");
+
+      const total = activeTest.questions.length;
+      const pct = Math.round((correctCount / total) * 100);
+
+      document.getElementById("summaryScorePercent").textContent = `${pct}%`;
+      document.getElementById("summaryScoreFraction").textContent = `${correctCount} / ${total} Correct`;
+      document.getElementById("summaryReviewList").innerHTML = reviewHtml;
+
+      document.getElementById("activeTestRunner").classList.add("hidden");
+      document.getElementById("testSummaryPanel").classList.remove("hidden");
+      activeTest = null;
+    }
+
+    function resetToTestBuilder() {
+      document.getElementById("testSummaryPanel").classList.add("hidden");
+      document.getElementById("activeTestRunner").classList.add("hidden");
+      document.getElementById("testSetupPanel").classList.remove("hidden");
+      populateQBankBuilderFilters();
+    }
+
+    /**
+     * =========================================================================
+     * 8. VIEW 3: BLOCK ANALYTICS
+     * =========================================================================
+     */
+    function renderAnalyticsView() {
+      const grid = document.getElementById("analyticsCourseGrid");
+      grid.innerHTML = appState.courses
+        .map((c) => {
+          const courseQs = appState.questions.filter((q) => q.courseId === c.id);
+          let attempts = 0;
+          let correct = 0;
+          let flaggedOrMissed = 0;
+
+          courseQs.forEach((q) => {
+            const st = appState.stats[q.id];
+            if (st) {
+              attempts += st.attempts || 0;
+              correct += st.correct || 0;
+              if (st.lastWrong || st.flagged) flaggedOrMissed += 1;
+            }
+          });
+
+          const pct = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
+
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(c.name)}</h3>
+                  <p class="text-xs text-slate-500">${courseQs.length} Questions • ${flaggedOrMissed} Missed/Flagged</p>
+                </div>
+                <span class="text-lg font-extrabold ${
+                  attempts === 0
+                    ? "text-slate-400"
+                    : pct >= 75
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-amber-600 dark:text-amber-400"
+                }">
+                  ${attempts === 0 ? "No data" : pct + "%"}
+                </span>
+              </div>
+
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-azTeal-600 transition-all" style="width: ${pct}%"></div>
+              </div>
+
+              <div class="flex justify-end">
+                <button onclick="quickQuizCourse('${c.id}')" class="text-xs font-extrabold text-azTeal-700 dark:text-teal-400 hover:underline cursor-pointer">
+                  Practice ${escapeHtml(c.name)} &rarr;
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function quickQuizCourse(courseId) {
+      switchView("qbank");
+      document.getElementById("qbankCourseSelect").value = courseId;
+      populateQBankLectureFilter();
+    }
+
+    function clearPerformanceHistory() {
+      appState.stats = {};
+      saveAppState();
+      renderAnalyticsView();
+      showToast("QBank performance stats cleared.", "info");
+    }
+
+    /**
+     * =========================================================================
+     * 9. IN-APP CONTENT AUTHORING MODAL (COURSES, LECTURES, QUESTIONS)
+     * =========================================================================
+     */
+    function openAddModal(defaultTab = "lecture") {
+      populateAuthoringDropdowns();
+      switchAddTab(defaultTab);
+      document.getElementById("addContentModal").classList.remove("hidden");
+    }
+
+    function closeAddModal() {
+      document.getElementById("addContentModal").classList.add("hidden");
+    }
+
+    function switchAddTab(tabName) {
+      ["lecture", "question", "course"].forEach((t) => {
+        const btn = document.getElementById(`tabAdd${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const form = document.getElementById(`formAdd${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (t === tabName) {
+          btn.className =
+            "px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-azTeal-700 text-azTeal-700 dark:text-teal-400 cursor-pointer";
+          form.classList.remove("hidden");
+        } else {
+          btn.className =
+            "px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer";
+          form.classList.add("hidden");
+        }
+      });
+    }
+
+    function populateAuthoringDropdowns() {
+      const courseOptions = appState.courses
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join("");
+      document.getElementById("newLectureCourseId").innerHTML = courseOptions;
+      document.getElementById("newQuestionCourseId").innerHTML = courseOptions;
+
+      if (selectedCourseFilter !== "all") {
+        document.getElementById("newLectureCourseId").value = selectedCourseFilter;
+        document.getElementById("newQuestionCourseId").value = selectedCourseFilter;
+      }
+      populateNewQuestionLectures();
+    }
+
+    function populateNewQuestionLectures() {
+      const cId = document.getElementById("newQuestionCourseId").value;
+      const lecs = appState.lectures.filter((l) => l.courseId === cId);
+      document.getElementById("newQuestionLectureId").innerHTML =
+        `<option value="">— General Course Question —</option>` +
+        lecs.map((l) => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join("");
+    }
+
+    function handleCreateCourse(event) {
+      event.preventDefault();
+      const name = document.getElementById("newCourseName").value.trim();
+      const term = document.getElementById("newCourseTerm").value.trim();
+      const description = document.getElementById("newCourseDesc").value.trim();
+      if (!name) return;
+
+      const newCourse = {
+        id: "course-" + Date.now(),
+        name,
+        term: term || "AZCOM",
+        description
+      };
+      appState.courses.push(newCourse);
+      saveAppState();
+      event.target.reset();
+      closeAddModal();
+      selectedCourseFilter = newCourse.id;
+      renderCurriculumView();
+      showToast(`Created course "${name}"!`);
+    }
+
+    async function handleCreateLecture(event) {
+      event.preventDefault();
+      const courseId = document.getElementById("newLectureCourseId").value;
+      const title = document.getElementById("newLectureTitle").value.trim();
+      const slideUrl = document.getElementById("newLectureUrl").value.trim();
+      const notes = document.getElementById("newLectureNotes").value.trim();
+      const fileInput = document.getElementById("newLecturePdfFile");
+      const pdfFile = fileInput.files && fileInput.files[0];
+
+      if (!title) return;
+
+      const lectureId = "lec-" + Date.now();
+      let hasLocalPdf = false;
+
+      if (pdfFile) {
+        try {
+          await savePdfBlob(lectureId, pdfFile);
+          hasLocalPdf = true;
+        } catch (err) {
+          showToast("Lecture saved, though PDF storage failed.", "error");
+        }
+      }
+
+      appState.lectures.unshift({
+        id: lectureId,
+        courseId,
+        title,
+        slideUrl,
+        hasLocalPdf,
+        notes
+      });
+
+      saveAppState();
+      event.target.reset();
+      closeAddModal();
+      renderCurriculumView();
+      showToast(`Added lecture "${title}"!`);
+    }
+
+    function handleCreateQuestion(event) {
+      event.preventDefault();
+      const courseId = document.getElementById("newQuestionCourseId").value;
+      const lectureId = document.getElementById("newQuestionLectureId").value;
+      const stem = document.getElementById("newQuestionStem").value.trim();
+      const explanation = document.getElementById("newQuestionExplanation").value.trim();
+      const correctIndex = parseInt(
+        document.querySelector('input[name="correctOptionIdx"]:checked').value,
+        10
+      );
+
+      const rawOpts = [
+        document.getElementById("newOpt0").value.trim(),
+        document.getElementById("newOpt1").value.trim(),
+        document.getElementById("newOpt2").value.trim(),
+        document.getElementById("newOpt3").value.trim(),
+        document.getElementById("newOpt4").value.trim()
+      ];
+      const options = rawOpts.filter((o) => o.length > 0);
+
+      if (options.length < 4 || correctIndex >= options.length) {
+        showToast("Please fill at least 4 options and select a valid correct answer.", "error");
+        return;
+      }
+
+      appState.questions.push({
+        id: "q-" + Date.now(),
+        courseId,
+        lectureId,
+        stem,
+        options,
+        correctIndex,
+        explanation
+      });
+
+      saveAppState();
+      event.target.reset();
+      closeAddModal();
+      if (activeView === "qbank") populateQBankBuilderFilters();
+      if (activeView === "curriculum") renderCurriculumView();
+      showToast("Practice question added to your QBank!");
+    }
+
+    /**
+     * =========================================================================
+     * 10. BULK AI QUESTION IMPORTER, JSON BACKUP & GITHUB REPO SYNC
+     * =========================================================================
+     */
+    function openSyncModal() {
+      document.getElementById("bulkImportCourseId").innerHTML = appState.courses
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join("");
+
+      try {
+        const cfg = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || "{}");
+        document.getElementById("ghOwnerInput").value = cfg.owner || "";
+        document.getElementById("ghRepoInput").value = cfg.repo || "";
+        document.getElementById("ghTokenInput").value = cfg.token || "";
+      } catch (e) {}
+
+      document.getElementById("syncModal").classList.remove("hidden");
+    }
+
+    function closeSyncModal() {
+      document.getElementById("syncModal").classList.add("hidden");
+    }
+
+    function copyAiPromptTemplate() {
+      const promptText = `You are a medical school board-exam item writer for COMLEX-USA Level 1 and USMLE Step 1. Based ONLY on the lecture notes I paste below, write 10 high-yield clinical vignette multiple-choice questions. Return ONLY a valid JSON array with no markdown commentary, using this exact schema:
+[
+  {
+    "stem": "Clinical vignette question stem...",
+    "options": ["Option A", "Option B", "Option C", "Option D", "Option E"],
+    "correctIndex": 0,
+    "explanation": "Detailed rationale explaining why the right answer is correct and why distractors are wrong."
+  }
+]`;
+      const temp = document.createElement("textarea");
+      temp.value = promptText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      temp.remove();
+      showToast("AI Prompt copied! Paste it into Gemini/ChatGPT with your lecture notes.");
+    }
+
+    function importBulkQuestionsJson() {
+      const raw = document.getElementById("bulkJsonTextarea").value.trim();
+      const targetCourseId = document.getElementById("bulkImportCourseId").value;
+      if (!raw) {
+        showToast("Paste a JSON array of questions first.", "error");
+        return;
+      }
+
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/, "");
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed)) throw new Error("Expected a JSON array.");
+
+        let added = 0;
+        parsed.forEach((item, idx) => {
+          if (
+            item &&
+            typeof item.stem === "string" &&
+            Array.isArray(item.options) &&
+            item.options.length >= 2 &&
+            typeof item.correctIndex === "number"
+          ) {
+            appState.questions.push({
+              id: `q-bulk-${Date.now()}-${idx}`,
+              courseId: targetCourseId,
+              lectureId: "",
+              stem: item.stem.trim(),
+              options: item.options.map((o) => String(o).trim()),
+              correctIndex: item.correctIndex,
+              explanation: String(item.explanation || "Review corresponding lecture notes.").trim()
+            });
+            added += 1;
+          }
+        });
+
+        if (added === 0) throw new Error("No valid question objects found.");
+
+        saveAppState();
+        document.getElementById("bulkJsonTextarea").value = "";
+        closeSyncModal();
+        if (activeView === "qbank") populateQBankBuilderFilters();
+        showToast(`Imported ${added} board-style questions!`);
+      } catch (err) {
+        showToast("Invalid JSON format: " + err.message, "error");
+      }
+    }
+
+    function exportFullBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `azcom-study-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded AZCOM study backup (.json)!");
+    }
+
+    function importFullBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.courses || !parsed.lectures || !parsed.questions) {
+            throw new Error("Invalid backup structure.");
+          }
+          appState = parsed;
+          if (!appState.stats) appState.stats = {};
+          saveAppState();
+          renderCurriculumView();
+          closeSyncModal();
+          showToast("Study backup restored!");
+        } catch (err) {
+          showToast("Could not import backup: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveGitHubConfig() {
+      const cfg = {
+        owner: document.getElementById("ghOwnerInput").value.trim(),
+        repo: document.getElementById("ghRepoInput").value.trim(),
+        token: document.getElementById("ghTokenInput").value.trim()
+      };
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      showToast("GitHub sync credentials saved locally in this browser.");
+    }
+
+    async function pushToGitHub() {
+      const owner = document.getElementById("ghOwnerInput").value.trim();
+      const repo = document.getElementById("ghRepoInput").value.trim();
+      const token = document.getElementById("ghTokenInput").value.trim();
+      if (!owner || !repo || !token) {
+        showToast("Enter GitHub username, repo name, and token first.", "error");
+        return;
+      }
+      saveGitHubConfig();
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/azcom-study-data.json`;
+      try {
+        let existingSha = null;
+        const getRes = await fetch(apiUrl, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+        });
+        if (getRes.ok) {
+          const existingData = await getRes.json();
+          existingSha = existingData.sha;
+        }
+
+        const jsonContent = JSON.stringify(appState, null, 2);
+        const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Sync AZCOM Study Hub data from web app",
+            content: base64Content,
+            ...(existingSha ? { sha: existingSha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `HTTP ${putRes.status}`);
+        }
+
+        showToast("Synced study data to GitHub (azcom-study-data.json)!");
+      } catch (err) {
+        showToast("GitHub Push failed: " + err.message, "error");
+      }
+    }
+
+    async function pullFromGitHub() {
+      const owner = document.getElementById("ghOwnerInput").value.trim();
+      const repo = document.getElementById("ghRepoInput").value.trim();
+      const token = document.getElementById("ghTokenInput").value.trim();
+      if (!owner || !repo || !token) {
+        showToast("Enter GitHub username, repo name, and token first.", "error");
+        return;
+      }
+      saveGitHubConfig();
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/azcom-study-data.json`;
+      try {
+        const res = await fetch(apiUrl, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (Have you pushed data yet?)`);
+        const payload = await res.json();
+        const decoded = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ""))));
+        const parsed = JSON.parse(decoded);
+        if (!parsed.courses || !parsed.lectures || !parsed.questions) {
+          throw new Error("Remote file format invalid.");
+        }
+        appState = parsed;
+        if (!appState.stats) appState.stats = {};
+        saveAppState();
+        renderCurriculumView();
+        closeSyncModal();
+        showToast("Pulled latest AZCOM study data from GitHub!");
+      } catch (err) {
+        showToast("GitHub Pull failed: " + err.message, "error");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 11. HTML ESCAPING HELPER & BOOTSTRAP
+     * =========================================================================
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initDarkMode();
+      loadAppState();
+      updateTopStats();
+      renderCurriculumView();
+    });
+  </script>
+</body>
+</html>
